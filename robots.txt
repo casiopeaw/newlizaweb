@@ -1,0 +1,9 @@
+# robots.txt — Lizarmonia
+# Remplacez le domaine ci-dessous par le domaine définitif avant la mise en ligne.
+
+User-agent: *
+Allow: /
+Disallow: /404.html
+Disallow: /_outils/
+
+Sitemap: https://www.lizarmonia.fr/sitemap.xml
