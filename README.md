@@ -18,11 +18,16 @@ lizarmonia/
 ├── mentions-legales.html
 ├── politique-confidentialite.html
 ├── 404.html                      Page d'erreur
+├── en/                           Version anglaise (mêmes pages, mêmes classes CSS)
+│   ├── index.html
+│   ├── legal-notice.html
+│   ├── privacy-policy.html
+│   └── 404.html
 ├── robots.txt
 ├── sitemap.xml
 ├── site.webmanifest
 ├── README.md                     Ce fichier
-├── CONTENU-A-COMPLETER.md        Liste des 52 informations à renseigner
+├── CONTENU-A-COMPLETER.md        Liste des informations à renseigner (FR + EN)
 ├── assets/
 │   ├── css/styles.css            Feuille de style unique (~40 Ko)
 │   ├── js/main.js                Interactions (~12 Ko)
@@ -68,11 +73,39 @@ base de données ni de back-office : c'est volontaire, pour la rapidité et la s
 
 | Ce que vous voulez changer | Où |
 |---|---|
-| Textes de présentation, prestations, FAQ | `index.html` |
+| Textes de présentation, prestations, FAQ (français) | `index.html` |
+| Textes de présentation, prestations, FAQ (anglais) | `en/index.html` |
 | Couleurs, polices, espacements | `assets/css/styles.css`, bloc `:root` en haut du fichier |
 | Titre et description pour Google | balises `<title>` et `<meta name="description">` dans chaque page |
-| Adresse, téléphone, e-mail | `index.html` (section Contact) **et** `mentions-legales.html` |
+| Adresse, téléphone, e-mail | `index.html` (section Contact) **et** `mentions-legales.html` (+ leurs équivalents dans `en/`) |
 | Informations non encore fournies | voir `CONTENU-A-COMPLETER.md` |
+
+### Version anglaise
+
+Le site existe en deux langues, sur des URL distinctes :
+
+| Français | Anglais |
+|---|---|
+| `/` | `/en/` |
+| `/mentions-legales.html` | `/en/legal-notice.html` |
+| `/politique-confidentialite.html` | `/en/privacy-policy.html` |
+| `/404.html` | `/en/404.html` |
+
+- **Même structure, mêmes classes CSS, mêmes `id`** : seule la langue du contenu change.
+  Les deux versions partagent `assets/` et restent donc à jour ensemble.
+- **Sélecteur FR / EN** dans l'en-tête de chaque page (et dans le menu mobile), plus un
+  lien en pied de page.
+- **`hreflang`** : chaque page déclare ses équivalents (`fr`, `en`, `x-default`) et
+  `sitemap.xml` reprend ces correspondances, pour que Google serve la bonne langue.
+- **Traductions juridiques** : les pages anglaises portent la mention « traduction
+  fournie à titre indicatif, la version française prévaut ».
+- **Textes générés par le script** (libellé du menu, messages du formulaire) : ils sont
+  dans l'objet `TEXTES` en tête de `assets/js/main.js`. La langue est lue sur l'attribut
+  `lang` de la page, rien d'autre à faire.
+- **Ajouter une information** : la renseigner dans les deux langues (une pastille
+  `data-a-completer` existe dans chaque version, avec la même clé).
+- Une troisième langue demanderait un dossier `xx/` sur le même modèle ; le sélecteur
+  `langues` et les `hreflang` sont les seuls endroits à compléter.
 
 Les couleurs se règlent en un seul endroit :
 
@@ -273,9 +306,10 @@ python3 _outils/verifier.py
 
 Vérifie : équilibre des balises, identifiants uniques, `alt` des images, étiquettes de
 formulaire, liens et ressources internes, ancres, validité du JSON-LD, un seul `h1` par
-page et absence de saut de niveau de titre.
+page et absence de saut de niveau de titre. Le script parcourt désormais aussi les
+sous-dossiers : la version anglaise (`en/`) est contrôlée comme le reste.
 
-Résultat actuel : **0 problème** sur les 4 pages.
+Résultat actuel : **0 problème** sur les 8 pages (4 en français, 4 en anglais).
 
 ---
 
@@ -285,8 +319,8 @@ Résultat actuel : **0 problème** sur les 4 pages.
    améliorerait nettement le rendu du hero.
 2. **Formulaire non connecté** — comportement volontaire et explicite tant qu'aucun
    service d'envoi n'est configuré (voir section 5).
-3. **Contenu à compléter** — 52 emplacements, dont les tarifs et les témoignages.
-   Aucune donnée n'a été inventée.
+3. **Contenu à compléter** — 52 emplacements par langue (104 au total, avec la version
+   anglaise), dont les tarifs et les témoignages. Aucune donnée n'a été inventée.
 4. **Aucune donnée structurée de note moyenne** (`aggregateRating`) : à n'ajouter que si
    de vrais avis vérifiables existent, sinon Google peut sanctionner le site.
 5. **Pas de carte interactive intégrée** — un simple lien d'itinéraire évite tout traceur

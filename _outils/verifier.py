@@ -115,11 +115,17 @@ def controler(nom_fichier):
         except json.JSONDecodeError as e:
             problemes.append(f"JSON-LD n°{i+1} invalide : {e}")
 
-    # liens et ressources internes
+    # liens et ressources internes (résolus depuis le dossier du fichier,
+    # ou depuis la racine du site pour les chemins absolus commençant par /)
+    dossier_fichier = os.path.dirname(chemin)
     for href in p.liens:
         if href.startswith(("http", "mailto:", "tel:", "#")):
             continue
-        cible = os.path.join(RACINE, href.split("#")[0])
+        if href.startswith("/"):
+            base, chemin_lien = RACINE, href[1:]
+        else:
+            base, chemin_lien = dossier_fichier, href
+        cible = os.path.normpath(os.path.join(base, chemin_lien.split("#")[0]))
         if not os.path.exists(cible):
             problemes.append(f"lien cassé : {href}")
 
@@ -130,8 +136,9 @@ def controler(nom_fichier):
                 problemes.append(f"ancre introuvable : {href}")
 
     # ressources référencées dans le <head>
-    for m in re.finditer(r'(?:src|href)="(assets/[^"]+)"', html):
-        if not os.path.exists(os.path.join(RACINE, m.group(1))):
+    for m in re.finditer(r'(?:src|href)="((?:\.\./)*assets/[^"]+)"', html):
+        cible = os.path.normpath(os.path.join(os.path.dirname(chemin), m.group(1)))
+        if not os.path.exists(cible):
             problemes.append(f"ressource manquante : {m.group(1)}")
 
     # titres : un seul h1, pas de saut de niveau
@@ -146,10 +153,18 @@ def controler(nom_fichier):
     return problemes, len(p.ids), len(p.liens)
 
 
+fichiers = []
+for dossier, sous_dossiers, noms in os.walk(RACINE):
+    sous_dossiers[:] = sorted(
+        d for d in sous_dossiers if d != "_outils" and not d.startswith(".")
+    )
+    for nom in sorted(noms):
+        if nom.endswith(".html"):
+            chemin_relatif = os.path.relpath(os.path.join(dossier, nom), RACINE)
+            fichiers.append(chemin_relatif.replace(os.sep, "/"))
+
 total = 0
-for f in sorted(os.listdir(RACINE)):
-    if not f.endswith(".html"):
-        continue
+for f in fichiers:
     problemes, n_ids, n_liens = controler(f)
     total += len(problemes)
     etat = "OK" if not problemes else f"{len(problemes)} problème(s)"

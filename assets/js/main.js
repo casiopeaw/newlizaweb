@@ -3,9 +3,49 @@
    --------------------------------------------------------------------------
    Aucune dépendance, aucun traceur, aucun cookie.
    Le site reste lisible et navigable sans JavaScript (amélioration progressive).
+   Les textes produits par le script existent en français et en anglais :
+   la langue est lue sur l'attribut lang de la page.
    ========================================================================== */
 (function () {
   "use strict";
+
+  var TEXTES = {
+    fr: {
+      ouvrirMenu: "Ouvrir le menu",
+      fermerMenu: "Fermer le menu",
+      envoiEnCours: "Envoi en cours…",
+      merciSucces: "Merci, votre message a bien été pris en compte.",
+      verifierChamps:
+        "Merci de vérifier les champs signalés avant d'envoyer votre message.",
+      nonConnecte:
+        "Le formulaire n'est pas encore connecté à une messagerie. " +
+        "Merci de me contacter par téléphone ou par e-mail en attendant — " +
+        "vos informations restent dans le formulaire, vous pouvez les copier.",
+      envoye:
+        "Merci ! Votre message a bien été envoyé. Je vous répondrai dès que possible.",
+      echec:
+        "L'envoi n'a pas abouti. Merci de réessayer ou de me contacter par téléphone."
+    },
+    en: {
+      ouvrirMenu: "Open the menu",
+      fermerMenu: "Close the menu",
+      envoiEnCours: "Sending…",
+      merciSucces: "Thank you, your message has been received.",
+      verifierChamps: "Please check the highlighted fields before sending your message.",
+      nonConnecte:
+        "The form is not yet connected to an e-mail service. " +
+        "Please contact me by phone or e-mail in the meantime — " +
+        "your details stay in the form, so you can copy them.",
+      envoye: "Thank you! Your message has been sent. I will reply as soon as possible.",
+      echec: "Sending failed. Please try again or contact me by phone."
+    }
+  };
+
+  var LANGUE =
+    (document.documentElement.lang || "fr").toLowerCase().indexOf("en") === 0
+      ? "en"
+      : "fr";
+  var T = TEXTES[LANGUE];
 
   /* ----------------------------------------------------------------------
      1. Menu mobile
@@ -22,7 +62,7 @@
     panneau.setAttribute("data-ouvert", "true");
     boutonMenu.setAttribute("aria-expanded", "true");
     var libelle = boutonMenu.querySelector(".sr-only");
-    if (libelle) libelle.textContent = "Fermer le menu";
+    if (libelle) libelle.textContent = T.fermerMenu;
   }
 
   function fermerMenu(rendreFocus) {
@@ -30,7 +70,7 @@
     panneau.setAttribute("data-ouvert", "false");
     boutonMenu.setAttribute("aria-expanded", "false");
     var libelle = boutonMenu.querySelector(".sr-only");
-    if (libelle) libelle.textContent = "Ouvrir le menu";
+    if (libelle) libelle.textContent = T.ouvrirMenu;
     if (rendreFocus) boutonMenu.focus();
   }
 
@@ -274,29 +314,21 @@
       // Piège à robots : si le champ caché est rempli, on ignore l'envoi.
       var piege = formulaire.querySelector('[name="site-web"]');
       if (piege && piege.value.trim() !== "") {
-        afficherStatut("succes", "Merci, votre message a bien été pris en compte.");
+        afficherStatut("succes", T.merciSucces);
         return;
       }
 
       var premierInvalide = valider();
 
       if (premierInvalide) {
-        afficherStatut(
-          "erreur",
-          "Merci de vérifier les champs signalés avant d'envoyer votre message."
-        );
+        afficherStatut("erreur", T.verifierChamps);
         premierInvalide.focus();
         return;
       }
 
       if (!pointEnvoi) {
         // Aucun service d'envoi configuré : on le dit clairement.
-        afficherStatut(
-          "info",
-          "Le formulaire n'est pas encore connecté à une messagerie. " +
-            "Merci de me contacter par téléphone ou par e-mail en attendant — " +
-            "vos informations restent dans le formulaire, vous pouvez les copier."
-        );
+        afficherStatut("info", T.nonConnecte);
         return;
       }
 
@@ -305,9 +337,9 @@
 
       if (boutonEnvoi) {
         boutonEnvoi.disabled = true;
-        boutonEnvoi.textContent = "Envoi en cours…";
+        boutonEnvoi.textContent = T.envoiEnCours;
       }
-      afficherStatut("info", "Envoi en cours…");
+      afficherStatut("info", T.envoiEnCours);
 
       fetch(pointEnvoi, {
         method: "POST",
@@ -317,16 +349,10 @@
         .then(function (reponse) {
           if (!reponse.ok) throw new Error("Envoi refusé");
           formulaire.reset();
-          afficherStatut(
-            "succes",
-            "Merci ! Votre message a bien été envoyé. Je vous répondrai dès que possible."
-          );
+          afficherStatut("succes", T.envoye);
         })
         .catch(function () {
-          afficherStatut(
-            "erreur",
-            "L'envoi n'a pas abouti. Merci de réessayer ou de me contacter par téléphone."
-          );
+          afficherStatut("erreur", T.echec);
         })
         .then(function () {
           if (boutonEnvoi) {

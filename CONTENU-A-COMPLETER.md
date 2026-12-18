@@ -6,7 +6,10 @@ d'une pastille encadrée en pointillés :
 
 > Exemple : <kbd>à compléter</kbd>
 
-Il y a **52 emplacements** de ce type, répartis sur 3 pages. Ce document les liste tous.
+Il y a **52 emplacements** de ce type en français (répartis sur 3 pages) et **52 autres**
+dans la version anglaise (`en/`), soit 104 au total. Les clés sont identiques d'une langue
+à l'autre : renseigner une information, c'est la mettre à jour **dans les deux langues**.
+Ce document les liste tous (les clés sont les mêmes pour `en/`).
 
 ---
 
@@ -167,7 +170,7 @@ dites-le moi : la formulation devra être adaptée, car ces titres sont protég�
 Après avoir tout complété, assurez-vous qu'il ne reste plus aucune pastille :
 
 ```bash
-grep -rc "a-completer" *.html
+grep -rc "a-completer" *.html en/*.html
 ```
 
 Chaque ligne doit afficher `0`. (La chaîne `a-completer` reste présente dans le CSS et
